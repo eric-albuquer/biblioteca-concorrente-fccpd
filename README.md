@@ -72,6 +72,32 @@ docker compose run --build --rm client python -m biblioteca_distribuida.client -
 Categorias válidas: `ficcao-cientifica`, `romance`, `aventura`, `acao`,
 `suspense` e `terror`.
 
+### Cenário interativo para apresentação
+
+Com os serviços ativos e o painel RabbitMQ aberto em
+<http://localhost:15672>, rode:
+
+```bash
+docker compose run --rm client python scripts/presentation_demo.py --pause
+```
+
+O terminal mostra quatro etapas curtas, cartões `[L]`/`[E:cliente]` e a fila
+FIFO. Na primeira pausa, pode-se consultar a fila persistida no PostgreSQL:
+
+```bash
+docker compose exec postgres psql -U biblioteca -d biblioteca \
+  -c "SELECT client_id, status, created_at FROM waitlist WHERE status = 'WAITING' ORDER BY id;"
+```
+
+As filas RabbitMQ podem esvaziar rápido: a espera de negócio fica no PostgreSQL.
+Pressione Enter para liberar o exemplar e, na segunda pausa, para limpar o
+cenário. Os empréstimos preexistentes não são alterados. Sem `--pause`, executa
+sem interrupções.
+
+Os IDs de cliente são únicos por execução. O cenário não apaga filas nem altera
+empréstimos preexistentes; se não houver livro disponível sem uma fila ativa,
+ele para com uma mensagem explicativa.
+
 ### Validações reproduzíveis
 
 ```powershell

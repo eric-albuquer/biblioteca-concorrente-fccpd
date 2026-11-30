@@ -35,7 +35,7 @@ class Estoque:
     def retirar_exemplar(self):
         """Bloqueia até conseguir um exemplar. Retorna quando o cliente foi atendido."""
         with self.lock:
-            if self.disponiveis:
+            if self.disponiveis > 0:
                 self.disponiveis -= 1
                 return
 

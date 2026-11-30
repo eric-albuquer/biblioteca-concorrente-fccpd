@@ -150,12 +150,15 @@ class LibraryClient:
         parked: list[dict[str, Any]] = []
         try:
             while time.monotonic() < deadline:
-                event = self.receive(timeout=min(1.0, deadline - time.monotonic()))
+                try:
+                    event = self.receive(
+                        timeout=min(1.0, deadline - time.monotonic())
+                    )
+                except TimeoutError:
+                    continue
                 if event.get("request_id") == request_id:
                     return event
                 parked.append(event)
-        except TimeoutError:
-            pass
         finally:
             self._events.extendleft(reversed(parked))
         raise TimeoutError(f"Resposta de {request_id} não chegou no tempo limite.")
